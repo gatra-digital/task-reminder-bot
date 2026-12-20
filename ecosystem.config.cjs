@@ -14,6 +14,9 @@ module.exports = {
       kill_timeout: 10000, // beri waktu bot.stop() & tutup koneksi DB
       env: {
         NODE_ENV: "production",
+        // Node 20+ membatasi tiap percobaan koneksi 250 ms; ke api.telegram.org dari Indonesia
+        // itu terlalu pendek -> ETIMEDOUT dan bot macet setelah migrasi (curl tetap bisa).
+        NODE_OPTIONS: "--network-family-autoselection-attempt-timeout=5000",
       },
       time: true,
     },

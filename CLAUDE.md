@@ -56,6 +56,9 @@ npm run db:generate    # setelah mengubah src/db/schema.ts → buat migrasi SQL 
 
 Produksi (VPS): `.env` → `npm ci && npm run build` → `pm2 start ecosystem.config.cjs` → `pm2 save`.
 Migrasi diterapkan otomatis saat bot start (`runMigrations()` di `src/index.ts`).
+Bot macet setelah "menjalankan migrasi" tanpa error = Node tidak bisa menghubungi Telegram
+(batas 250 ms per percobaan koneksi di Node 20+); `ecosystem.config.cjs` sudah memperpanjangnya via
+`NODE_OPTIONS`. Ubah `env` di ecosystem → `pm2 delete` lalu `pm2 start` (restart saja tidak cukup).
 
 ## Struktur
 
