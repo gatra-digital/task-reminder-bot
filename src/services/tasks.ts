@@ -264,3 +264,13 @@ export async function listDoneTasks(userId: number, since?: Date, limit = 20): P
     limit,
   });
 }
+
+/** Semua tugas (kecuali dibatalkan) dengan deadline di [from, to) — untuk kalender dashboard. */
+export async function listTasksDueBetween(userId: number, from: Date, to: Date): Promise<TaskWithCategory[]> {
+  return db.query.tasks.findMany({
+    where: and(eq(tasks.userId, userId), inArray(tasks.status, [...OPEN_STATUSES, "done"]), gte(tasks.dueAt, from), lt(tasks.dueAt, to)),
+    with: { category: true },
+    orderBy: (t) => [asc(t.dueAt), asc(t.id)],
+    limit: 1000,
+  });
+}

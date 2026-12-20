@@ -16,7 +16,10 @@ function parseIds(raw: string | undefined): number[] {
 }
 
 export const config = {
-  botToken: required("BOT_TOKEN"),
+  /** Getter: dashboard meng-import modul ini tanpa butuh token bot. */
+  get botToken() {
+    return required("BOT_TOKEN");
+  },
   databaseUrl: required("DATABASE_URL"),
   /**
    * ID Telegram yang boleh memakai bot (pisahkan dengan koma).

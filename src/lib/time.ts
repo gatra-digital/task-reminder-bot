@@ -6,6 +6,11 @@ export function now(tz: string): DateTime {
   return DateTime.now().setZone(tz).setLocale(LOCALE);
 }
 
+/** "2027-01-05" -> awal hari itu di zona tz (invalid bila format salah). */
+export function fromLocalDate(isoDate: string, tz: string): DateTime {
+  return DateTime.fromISO(isoDate, { zone: tz }).setLocale(LOCALE);
+}
+
 export function toLocal(date: Date, tz: string): DateTime {
   return DateTime.fromJSDate(date).setZone(tz).setLocale(LOCALE);
 }

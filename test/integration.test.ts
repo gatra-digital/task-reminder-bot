@@ -59,6 +59,7 @@ describe("integrasi bot + database", { skip: !DB_URL }, () => {
     process.env.BOT_TOKEN = "123456:TEST";
     process.env.DATABASE_URL = DB_URL;
     process.env.ALLOWED_TELEGRAM_IDS = String(USER_ID);
+    process.env.DASHBOARD_URL = ""; // jangan terpengaruh .env lokal
     const dbMod = await import("../src/db/index.js");
     db = dbMod.db;
     pool = dbMod.pool;
@@ -289,6 +290,25 @@ describe("integrasi bot + database", { skip: !DB_URL }, () => {
   test("/dashboard tanpa DASHBOARD_URL memberi pesan jelas", async () => {
     await send("/dashboard");
     assert.match(lastText(), /DASHBOARD_URL/);
+  });
+
+  test("token login dashboard: sah sekali, lalu ditolak", async () => {
+    const users = await import("../src/services/users.js");
+    const u = await db.query.users.findFirst();
+    const token = await users.createLoginToken(u.id);
+    assert.equal((await users.consumeLoginToken(token))?.id, u.id);
+    assert.equal(await users.consumeLoginToken(token), undefined);
+    assert.equal(await users.consumeLoginToken(await users.createLoginToken(u.id, -1000)), undefined);
+    assert.equal(await users.consumeLoginToken("salah"), undefined);
+  });
+
+  test("kalender: listTasksDueBetween memuat tugas selesai, bukan yang dibatalkan", async () => {
+    const t = await import("../src/services/tasks.js");
+    const u = await db.query.users.findFirst();
+    const all = await t.listTasksDueBetween(u.id, new Date(0), new Date(Date.UTC(2100, 0)));
+    assert.ok(all.length > 0);
+    assert.ok(all.some((x: any) => x.status === "done"));
+    assert.ok(all.every((x: any) => x.status !== "cancelled" && x.userId === u.id));
   });
 
   test("/pengaturan & /kategori_baru", async () => {

@@ -30,9 +30,14 @@ dengan deteksi tanggal, kategori (Dosen/Server/Freelance + kustom), prioritas, p
 tombol Selesai/Tunda di notifikasi, tugas berulang, ringkasan pagi, review mingguan, jam tenang,
 proyek + milestone berbobot → progress %, link login dashboard (`/dashboard`, magic link).
 
+✅ Dashboard MVP di `../task-reminder-dashboard` (template Minimals): login token, Beranda, Tugas
+(filter + tandai selesai/buka lagi), Kalender (FullCalendar), Proyek + milestone. Dashboard meng-import
+`src/services/*` bot lewat alias `@bot/*`, jadi **ubah signature service = cek dashboard juga**
+(`npx tsc --noEmit` di folder dashboard). `config.botToken` sengaja berupa getter agar dashboard
+tidak butuh BOT_TOKEN.
+
 ⏳ Berikutnya:
-1. **Dashboard Next.js** dari template pemilik: login via token `/dashboard`, daftar tugas + filter
-   kategori, progress proyek. Import skema dari `src/db/schema.ts`.
+1. Dashboard tahap 2: edit tugas (lewat `updateTask`), pengaturan user & kategori, statistik/arsip.
 2. Tahap 2: webhook GitHub/GitLab → progress otomatis (kolom `projects.repo_url` sudah ada),
    ekspor `.ics`, mungkin monitoring server.
 
@@ -86,7 +91,8 @@ test/                   parser.test.ts (unit), integration.test.ts (simulasi upd
 
 ## Kontrak login dashboard
 
-Perintah `/dashboard` mengirim `DASHBOARD_URL/auth/telegram?token=<token>`. Dashboard harus:
+Perintah `/dashboard` mengirim `DASHBOARD_URL/auth/telegram?token=<token>`
+(`createLoginToken` / `consumeLoginToken` di `services/users.ts`). Dashboard harus:
 1. hitung `sha256(token)` (hex) → cari di `login_tokens` dengan `used_at IS NULL` dan `expires_at > now()`;
 2. isi `used_at`, buat sesi (cookie) untuk `user_id` tersebut;
 3. semua query dashboard WAJIB difilter `user_id` sesi.

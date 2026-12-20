@@ -1,11 +1,10 @@
-import { createHash, randomBytes } from "node:crypto";
 import type { Bot } from "grammy";
 import { config } from "../../config.js";
 import { db } from "../../db/index.js";
-import { categories, loginTokens } from "../../db/schema.js";
+import { categories } from "../../db/schema.js";
 import { WEEKDAYS } from "../../lib/dates.js";
 import { isValidZone, parseHHMM, hhmm } from "../../lib/time.js";
-import { getCategories, updateUser } from "../../services/users.js";
+import { createLoginToken, getCategories, updateUser } from "../../services/users.js";
 import { argsOf, type BotContext } from "../context.js";
 import { esc } from "../format.js";
 
@@ -116,12 +115,7 @@ export function registerSettingsHandlers(bot: Bot<BotContext>) {
   // Link login sekali pakai ke dashboard web
   bot.command("dashboard", async (ctx) => {
     if (!config.dashboardUrl) return void ctx.reply("DASHBOARD_URL belum diatur di file .env.");
-    const token = randomBytes(32).toString("base64url");
-    await db.insert(loginTokens).values({
-      userId: ctx.user.id,
-      tokenHash: createHash("sha256").update(token).digest("hex"),
-      expiresAt: new Date(Date.now() + 10 * 60_000),
-    });
+    const token = await createLoginToken(ctx.user.id);
     await ctx.reply(`🔐 Link login dashboard (berlaku 10 menit, sekali pakai):\n${config.dashboardUrl}/auth/telegram?token=${token}`, {
       link_preview_options: { is_disabled: true },
     });
