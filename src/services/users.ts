@@ -21,10 +21,12 @@ export async function ensureUser(from: TelegramFrom): Promise<User> {
   const name = [from.first_name, from.last_name].filter(Boolean).join(" ");
   const existing = await db.query.users.findFirst({ where: eq(users.telegramId, from.id) });
   if (existing) {
-    if (existing.username !== (from.username ?? null) || existing.name !== name) {
+    // isActive=false dipasang penjadwal saat user memblokir bot. Kalau dia menulis lagi,
+    // blokir sudah dibuka -> aktifkan kembali. (Pemanggil sudah memeriksa isAllowed.)
+    if (!existing.isActive || existing.username !== (from.username ?? null) || existing.name !== name) {
       const [u] = await db
         .update(users)
-        .set({ username: from.username ?? null, name })
+        .set({ username: from.username ?? null, name, isActive: true })
         .where(eq(users.id, existing.id))
         .returning();
       return u;

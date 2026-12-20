@@ -55,7 +55,6 @@ export function createBot(): Bot<BotContext> {
       return;
     }
     ctx.user = await ensureUser(from);
-    if (!ctx.user.isActive) return;
     await next();
   });
 

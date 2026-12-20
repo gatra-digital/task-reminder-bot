@@ -90,6 +90,9 @@ test/                   parser.test.ts (unit), integration.test.ts (simulasi upd
 - `/d<id>` dan `/p<id>` adalah perintah yang bisa diketuk dari daftar (ditangani dengan `bot.hears`).
 - Teks biasa (bukan perintah) = tambah tugas cepat; handler fallback didaftarkan PALING AKHIR.
 - Tanggal dengan titik (`05.01`) dibaca sebagai jam; tanggal memakai `/` atau `-`.
+- `users.is_active=false` = user memblokir bot (dipasang penjadwal) atau dicabut admin. User yang
+  masih ada di `ALLOWED_TELEGRAM_IDS` otomatis aktif lagi saat menulis ke bot; mencabut akses =
+  hapus dari `ALLOWED_TELEGRAM_IDS` **dan** set `is_active=false` (memutus sesi dashboard).
 - Setiap fitur baru: tambahkan tes di `test/`.
 
 ## Kontrak login dashboard

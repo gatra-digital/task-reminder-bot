@@ -292,6 +292,14 @@ describe("integrasi bot + database", { skip: !DB_URL }, () => {
     assert.match(lastText(), /DASHBOARD_URL/);
   });
 
+  test("user yang pernah memblokir bot aktif lagi saat menulis lagi", async () => {
+    await db.update(schema.users).set({ isActive: false });
+    await send("/start");
+    assert.match(lastText(), /Bot Catatan Tugas/);
+    const u = await db.query.users.findFirst();
+    assert.equal(u.isActive, true);
+  });
+
   test("token login dashboard: sah sekali, lalu ditolak", async () => {
     const users = await import("../src/services/users.js");
     const u = await db.query.users.findFirst();
